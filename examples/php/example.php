@@ -9,6 +9,34 @@
  */
 
 /**
+ * Get span and trace IDs from Dynatrace OneAgent
+ * 
+ * @return array Associative array with spanId and traceId
+ */
+function getSpanAndTraceIDs(): array {
+    // Try to get from environment variables (commonly set by OneAgent)
+    try {
+        if (!extension_loaded('oneagent')) {
+            throw new Exception("OneAgent extension not loaded");
+        }
+        $oneagent = oneagent_get_instance();
+        if ($oneagent === null) {
+            throw new Exception("OneAgent instance is null");
+        }
+        $traceContextInfo = $oneagent->getTraceContextInfo();
+        $traceId = $traceContextInfo->getTraceId();
+        $spanId = $traceContextInfo->getSpanId();
+    } catch (Exception $e) {
+        // If Swallow Exception
+    }
+    
+    return [
+        'spanId' => $spanId,
+        'traceId' => $traceId
+    ];
+}
+
+/**
  * Read and parse metadata from multiple files, the result will not change between executions
  * 
  * @return array Associative array containing merged metadata
@@ -93,6 +121,11 @@ function formatMetadataAsString(array $metadata): string {
  */
 function main(): void {
     try {
+        // Get span and trace IDs
+        $traceIds = getSpanAndTraceIDs();
+        echo "Span ID: " . $traceIds['spanId'] . PHP_EOL;
+        echo "Trace ID: " . $traceIds['traceId'] . PHP_EOL;
+        
         $dtMetadata = getMetadataFromFiles();
         
         // Print metadata in array format

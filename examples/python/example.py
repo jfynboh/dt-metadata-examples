@@ -5,6 +5,34 @@ import os
 import time
 from pathlib import Path
 
+# Try to import OneAgent SDK for span and trace ID retrieval
+try:
+    import oneagent
+    oneagent_available = True
+except ImportError:
+    oneagent_available = False
+    print("OneAgent SDK not available. Install with: pip install oneagent-sdk")
+
+def get_span_and_trace_ids():
+    """Get span and trace IDs from OneAgent SDK"""
+    if not oneagent_available:
+        return {"span_id": "", "trace_id": ""}
+    
+    try:
+        sdk = oneagent.get_sdk()
+        trace_context = sdk.get_trace_context()
+        
+        if trace_context is None:
+            return {"span_id": "", "trace_id": ""}
+        
+        span_id = trace_context.span_id if hasattr(trace_context, 'span_id') else ""
+        trace_id = trace_context.trace_id if hasattr(trace_context, 'trace_id') else ""
+        
+        return {"span_id": span_id, "trace_id": trace_id}
+    except Exception as e:
+        print(f"Error getting span/trace IDs: {e}")
+        return {"span_id": "", "trace_id": ""}
+
 # The result will not change between executions of reading these files
 def get_metadata_from_files():
     """Read and parse metadata from multiple files"""
@@ -60,6 +88,11 @@ def format_metadata_as_string(metadata):
 def main():
     """Main function"""
     try:
+        # Get span and trace IDs
+        trace_ids = get_span_and_trace_ids()
+        print(f"Span ID: {trace_ids['span_id']}")
+        print(f"Trace ID: {trace_ids['trace_id']}")
+        
         dt_metadata = get_metadata_from_files()
         print(f"Meta data: {dt_metadata}")
         print(format_metadata_as_string(dt_metadata))

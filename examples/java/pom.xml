@@ -36,6 +36,11 @@
             <artifactId>jackson-annotations</artifactId>
             <version>${jackson.version}</version>
         </dependency>
+        <dependency>
+            <groupId>com.dynatrace.oneagent.sdk.java</groupId>
+            <artifactId>oneagent-sdk</artifactId>
+            <version>1.8.0</version>
+        </dependency>
     </dependencies>
     
     <build>

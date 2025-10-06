@@ -79,21 +79,22 @@ cd examples/cpp && ./run.sh                        # C++ compiler check
 
 ## 🚀 Languages Covered
 
-- **Go** - File-based metadata reading with structured functions and modern Go practices
-- **Node.js/JavaScript** - File-based metadata reading with JSON parsing and async handling
-- **Java** - Maven-based project with Jackson JSON parsing and comprehensive error handling
-- **Python** - Clean, readable implementation using only standard library modules
-- **C#/.NET** - Modern .NET 8.0 project with Newtonsoft.Json and cross-platform support
-- **C++** - Modern C++17 implementation with nlohmann/json and multiple build systems
-- **PHP** - Cross-platform PHP script with built-in JSON functions and PSR-12 compliance
+- **Go** - OneAgent SDK integration for span/trace IDs + file-based metadata reading
+- **Node.js/JavaScript** - OneAgent SDK integration for span/trace IDs + JSON parsing
+- **Java** - OneAgent SDK integration for span/trace IDs + Maven project with Jackson JSON
+- **Python** - OneAgent SDK integration for span/trace IDs + standard library implementation  
+- **C#/.NET** - OneAgent SDK integration for span/trace IDs + .NET 8.0 with Newtonsoft.Json
+- **C++** - OneAgent SDK for C integration for span/trace IDs + modern C++17 with nlohmann/json
+- **PHP** - OneAgent API + environment variables for trace context + built-in JSON functions
 
 ## 📚 Features Covered
 
-### Metadata Extraction
+### Dynatrace Integration
+- **Span and Trace ID retrieval** - Active trace context from OneAgent SDK across all languages
 - **File-based metadata reading** - Reading from standard Dynatrace locations
 - **JSON parsing** - Robust JSON parsing with error handling across all languages
 - **Formatted output** - Consistent formatting: `[!dt key1=value1, key2=value2, ...]`
-- **Error handling** - Graceful handling of missing files and parsing errors
+- **Error handling** - Graceful handling of missing files, parsing errors, and SDK unavailability
 - **Cross-platform paths** - Support for both Unix and Windows file paths
 
 ### Multiple Execution Methods
@@ -184,29 +185,46 @@ Each language directory contains:
 
 All examples follow the same logical workflow:
 
-1. **Read metadata files** from three standard locations:
+1. **Retrieve active span and trace IDs** from Dynatrace OneAgent SDK
+
+2. **Read metadata files** from three standard locations:
    - `dt_metadata_e617c525669e072eebe3d0f08212e8f2.json` (indirect path)
    - `/var/lib/dynatrace/enrichment/dt_metadata.json` (direct path)  
    - `/var/lib/dynatrace/enrichment/dt_host_metadata.json` (direct path)
 
-2. **Parse JSON content** and merge all metadata into a single structure
+3. **Parse JSON content** and merge all metadata into a single structure
 
-3. **Output in two formats**:
+4. **Output in multiple formats**:
+   - Span ID and Trace ID (for active tracing)
    - Raw format (language-specific: map, object, dictionary, etc.)
    - Standardized format: `[!dt key1=value1, key2=value2, ...]`
 
-4. **Sleep for 5 minutes** to allow OneAgent attachment and monitoring
+5. **Sleep for 5 minutes** to allow OneAgent attachment and monitoring
 
 ## 🎯 Example Output
 
-When metadata files are present, you'll see output like:
+When OneAgent is active and metadata files are present, you'll see output like:
+```
+Span ID: 1234567890abcdef
+Trace ID: fedcba0987654321abcd
+Meta data: {dt.entity.host: HOST-B4520359969BA56C, dt.entity.host_group: HOST_GROUP-068D7560A93260D5, dt.host_group.id: sandbox, host.name: test}
+[!dt dt.entity.host=HOST-B4520359969BA56C, dt.entity.host_group=HOST_GROUP-068D7560A93260D5, dt.host_group.id=sandbox, host.name=test]
+Sleeping for 5 minutes...
+```
 ```
 Meta data: {dt.entity.host: HOST-B4520359969BA56C, dt.entity.host_group: HOST_GROUP-068D7560A93260D5, dt.host_group.id: sandbox, host.name: test}
 [!dt dt.entity.host=HOST-B4520359969BA56C, dt.entity.host_group=HOST_GROUP-068D7560A93260D5, dt.host_group.id=sandbox, host.name=test]
 Sleeping for 5 minutes...
 ```
 
-When no metadata files are present:
+When OneAgent is not active or metadata files are not present:
+```
+Span ID: not-available
+Trace ID: not-available
+Meta data: {}
+
+Sleeping for 5 minutes...
+```
 ```
 Meta data: {}
 
@@ -284,7 +302,7 @@ Each language uses idiomatic approaches:
 - **Java**: Maven project with Jackson for JSON parsing
 - **Python**: Standard library only (`json`, `pathlib`, `os`)
 - **C#/.NET**: .NET 8.0 with Newtonsoft.Json
-- **C++**: Modern C++17 with nlohmann/json header-only library
+- **C++**: OneAgent SDK for C with modern C++17 and nlohmann/json header-only library
 - **PHP**: Built-in functions (`json_decode`, `file_exists`, `file_get_contents`)
 
 ## �🤝 Contributing

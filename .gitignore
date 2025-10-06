@@ -1,0 +1,38 @@
+# OneAgent SDK downloads (dependencies)
+examples/cpp/oneagentsdk/
+
+# Compiled binaries
+examples/*/example
+examples/*/example.exe
+examples/*/target/
+examples/*/build/
+examples/*/bin/
+examples/*/obj/
+
+# Language-specific dependencies and build artifacts
+examples/nodejs/node_modules/
+examples/java/target/
+examples/dotnet/bin/
+examples/dotnet/obj/
+examples/python/__pycache__/
+examples/python/*.pyc
+examples/php/vendor/
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Log files
+*.log
+
+# Downloaded dependencies
+examples/cpp/json.hpp
+examples/*/OneAgent-SDK-*.tar.gz
+examples/*/OneAgent-SDK-*.zip

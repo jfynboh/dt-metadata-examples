@@ -3,7 +3,19 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading;
-using Newtonsoft.Json;
+using Newto        public static void Main(string[] args)
+        {
+            try
+            {
+                // Get span and trace IDs
+                var traceIds = GetSpanAndTraceIds();
+                Console.WriteLine($"Span ID: {traceIds["spanId"]}");
+                Console.WriteLine($"Trace ID: {traceIds["traceId"]}");
+                
+                var dtMetadata = GetMetadataFromFiles();
+                Console.WriteLine($"Meta data: {{{string.Join(", ", dtMetadata.Select(kvp => $"{kvp.Key}: {kvp.Value}"))}}}}");
+                Console.WriteLine(FormatMetadataAsString(dtMetadata));son;
+using Dynatrace.OneAgent.Sdk.Api;
 
 namespace Dynatrace.Metadata
 {
@@ -90,6 +102,40 @@ namespace Dynatrace.Metadata
             }
             
             return dtMetadata;
+        }
+        
+        /// <summary>
+        /// Get span and trace IDs from OneAgent SDK
+        /// </summary>
+        /// <returns>Dictionary containing span and trace IDs</returns>
+        public static Dictionary<string, string> GetSpanAndTraceIds()
+        {
+            var ids = new Dictionary<string, string>();
+            
+            try
+            {
+                var oneAgentSdk = OneAgentSdkFactory.CreateInstance();
+                var traceContext = oneAgentSdk.TraceContext;
+                
+                if (traceContext != null)
+                {
+                    ids["spanId"] = traceContext.SpanId ?? "";
+                    ids["traceId"] = traceContext.TraceId ?? "";
+                }
+                else
+                {
+                    ids["spanId"] = "";
+                    ids["traceId"] = "";
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error getting span/trace IDs: {ex.Message}");
+                ids["spanId"] = "n";
+                ids["traceId"] = "";
+            }
+            
+            return ids;
         }
         
         /// <summary>

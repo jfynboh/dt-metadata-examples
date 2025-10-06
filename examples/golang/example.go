@@ -7,6 +7,8 @@ import (
 	"os"
 	"strings"
 	"time"
+
+	"github.com/Dynatrace/OneAgent-SDK-for-Go/sdk"
 )
 
 // getMetadataFromFiles reads and parses metadata from multiple files
@@ -51,6 +53,23 @@ func getMetadataFromFiles() map[string]string {
 	return dtMetadata
 }
 
+// getSpanAndTraceIDs retrieves current span and trace IDs from OneAgent SDK
+func getSpanAndTraceIDs() (string, string) {
+	oneagentsdk := sdk.CreateInstance()
+	if oneagentsdk == nil {
+		return "not-available", "not-available"
+	}
+
+	// Get current trace context
+	traceContext := oneagentsdk.GetTraceContextInfo()
+
+	// Get trace and span IDs from context
+	spanId := traceContext.GetSpanId()
+	traceId := traceContext.GetTraceId()
+
+	return spanId, traceId
+}
+
 // formatMetadata formats metadata in the requested format: [!dt key1=value1, key2=value2, key3=value3,key4=value4]
 func formatMetadataAsString(metadata map[string]string) string {
 	if len(metadata) == 0 {
@@ -66,9 +85,12 @@ func formatMetadataAsString(metadata map[string]string) string {
 }
 
 func main() {
+	// Get span and trace IDs
+	spanId, traceId := getSpanAndTraceIDs()
+	fmt.Printf("Span ID: %s\n", spanId)
+	fmt.Printf("Trace ID: %s\n", traceId)
 
-	// Validate if the oneagentsdk is valid
-
+	// Get metadata from files
 	dtMetadata := getMetadataFromFiles()
 	fmt.Printf("Meta data: %+v\n", dtMetadata)
 	fmt.Println(formatMetadataAsString(dtMetadata))

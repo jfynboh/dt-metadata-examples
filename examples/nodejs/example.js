@@ -1,6 +1,36 @@
 
 const fs = require("fs");
 
+// Import OneAgent SDK for span and trace ID retrieval
+let oneAgent;
+try {
+    oneAgent = require("@dynatrace/oneagent-sdk");
+} catch (error) {
+    console.log("OneAgent SDK not available:", error.message);
+    oneAgent = null;
+}
+
+// Function to get span and trace IDs
+function getSpanAndTraceIDs() {
+    if (!oneAgent) {
+        return { spanId: "", traceId: "" };
+    }
+    
+    try {
+        const traceContext = oneAgent.getTraceContext();
+        if (!traceContext) {
+            return { spanId: "", traceId: "" };
+        }
+        
+        const spanId = traceContext.getSpanId ? traceContext.getSpanId() : "";
+        const traceId = traceContext.getTraceId ? traceContext.getTraceId() : "";
+        return { spanId, traceId };
+    } catch (error) {
+        console.log("Error getting span/trace IDs:", error.message);
+        return { spanId: "", traceId: "" };
+    }
+}
+
 let dtmetadata = {};
 
 // The result will not change between executions of reading these files
@@ -17,6 +47,11 @@ for (let name of ['dt_metadata_e617c525669e072eebe3d0f08212e8f2.json', '/var/lib
     console.log("Exception:", e);
   }
 }
+
+// Get and display span and trace IDs
+const { spanId, traceId } = getSpanAndTraceIDs();
+console.log(`Span ID: ${spanId}`);
+console.log(`Trace ID: ${traceId}`);
 
 console.log("Meta data: " + JSON.stringify(dtmetadata, null, 2));
 

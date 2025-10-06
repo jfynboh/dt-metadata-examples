@@ -5,6 +5,9 @@ import java.nio.file.*;
 import java.util.*;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.dynatrace.oneagent.sdk.OneAgentSDKFactory;
+import com.dynatrace.oneagent.sdk.api.OneAgentSDK;
+import com.dynatrace.oneagent.sdk.api.TraceContext;
 
 public class Example {
     
@@ -62,6 +65,30 @@ public class Example {
         return dtMetadata;
     }
     
+    // getSpanAndTraceIDs retrieves current span and trace IDs from OneAgent SDK
+    public static Map<String, String> getSpanAndTraceIDs() {
+        Map<String, String> ids = new HashMap<>();
+        
+        try {
+            OneAgentSDK oneAgentSdk = OneAgentSDKFactory.createInstance();
+            TraceContext traceContext = oneAgentSdk.getTraceContext();
+            
+            if (traceContext != null) {
+                ids.put("spanId", traceContext.getSpanId());
+                ids.put("traceId", traceContext.getTraceId());
+            } else {
+                ids.put("spanId", "");
+                ids.put("traceId", "");
+            }
+        } catch (Exception e) {
+            System.out.println("Error getting span/trace IDs: " + e.getMessage());
+            ids.put("spanId", "");
+            ids.put("traceId", "");
+        }
+        
+        return ids;
+    }
+    
     // formatMetadataAsString formats metadata in the requested format: [!dt key1=value1, key2=value2, key3=value3,key4=value4]
     public static String formatMetadataAsString(Map<String, String> metadata) {
         if (metadata.isEmpty()) {
@@ -78,6 +105,11 @@ public class Example {
     
     public static void main(String[] args) {
         try {
+            // Get span and trace IDs
+            Map<String, String> traceIds = getSpanAndTraceIDs();
+            System.out.println("Span ID: " + traceIds.get("spanId"));
+            System.out.println("Trace ID: " + traceIds.get("traceId"));
+            
             Map<String, String> dtMetadata = getMetadataFromFiles();
             System.out.println("Meta data: " + dtMetadata);
             System.out.println(formatMetadataAsString(dtMetadata));

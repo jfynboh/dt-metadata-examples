@@ -1,0 +1,35 @@
+{
+    "name": "dynatrace/metadata-example",
+    "description": "PHP example for reading Dynatrace metadata from files",
+    "type": "project",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Dynatrace",
+            "email": "support@dynatrace.com"
+        }
+    ],
+    "require": {
+        "php": ">=7.4",
+        "ext-json": "*"
+    },
+    "require-dev": {
+        "squizlabs/php_codesniffer": "^3.7",
+        "friendsofphp/php-cs-fixer": "^3.13"
+    },
+    "autoload": {
+        "files": [
+            "example.php"
+        ]
+    },
+    "scripts": {
+        "run": "php example.php",
+        "test": "php -l example.php",
+        "lint": "phpcs --standard=PSR12 example.php",
+        "format": "php-cs-fixer fix example.php"
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "sort-packages": true
+    }
+}

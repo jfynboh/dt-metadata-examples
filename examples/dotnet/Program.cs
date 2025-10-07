@@ -3,18 +3,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading;
-using Newto        public static void Main(string[] args)
-        {
-            try
-            {
-                // Get span and trace IDs
-                var traceIds = GetSpanAndTraceIds();
-                Console.WriteLine($"Span ID: {traceIds["spanId"]}");
-                Console.WriteLine($"Trace ID: {traceIds["traceId"]}");
-                
-                var dtMetadata = GetMetadataFromFiles();
-                Console.WriteLine($"Meta data: {{{string.Join(", ", dtMetadata.Select(kvp => $"{kvp.Key}: {kvp.Value}"))}}}}");
-                Console.WriteLine(FormatMetadataAsString(dtMetadata));son;
+using Newtonsoft.Json;
+using Dynatrace.OneAgent.Sdk;
 using Dynatrace.OneAgent.Sdk.Api;
 
 namespace Dynatrace.Metadata
@@ -115,18 +105,14 @@ namespace Dynatrace.Metadata
             try
             {
                 var oneAgentSdk = OneAgentSdkFactory.CreateInstance();
-                var traceContext = oneAgentSdk.TraceContext;
+                var traceContext = oneAgentSdk.TraceContextInfo;
                 
-                if (traceContext != null)
+                if (traceContext.IsValid)
                 {
                     ids["spanId"] = traceContext.SpanId ?? "";
                     ids["traceId"] = traceContext.TraceId ?? "";
                 }
-                else
-                {
-                    ids["spanId"] = "";
-                    ids["traceId"] = "";
-                }
+
             }
             catch (Exception ex)
             {
@@ -143,7 +129,7 @@ namespace Dynatrace.Metadata
         /// </summary>
         /// <param name="metadata">Dictionary containing metadata</param>
         /// <returns>Formatted string or empty string if no metadata</returns>
-        public static string FormatMetadataAsString(Dictionary<string, string> metadata)
+        public static string FormatMetadataAsString(Dictionary<string, string> metadata, Dictionary<string, string> traceIds)
         {
             if (metadata.Count == 0)
             {
@@ -155,7 +141,12 @@ namespace Dynatrace.Metadata
             {
                 pairs.Add($"{kvp.Key}={kvp.Value}");
             }
-            
+
+            foreach (var kvp in traceIds)
+            {
+                pairs.Add($"{kvp.Key}={kvp.Value}");
+            }
+
             return $"[!dt {string.Join(", ", pairs)}]";
         }
         
@@ -167,9 +158,24 @@ namespace Dynatrace.Metadata
         {
             try
             {
-                var dtMetadata = GetMetadataFromFiles();
+                // Get span and trace IDs
+                var traceIds = GetSpanAndTraceIds();
+                if (traceIds.Count > 0)
+                {
+                    Console.WriteLine($"Span ID: {traceIds["spanId"]}");
+                    Console.WriteLine($"Trace ID: {traceIds["traceId"]}");
+                }
+
+                Dictionary<string, string> dtMetadata = new Dictionary<string, string>();
+
+                // Only read files if metadata is empty
+                if (dtMetadata.Count == 0)
+                {
+                    dtMetadata = GetMetadataFromFiles();
+                }
+            
                 Console.WriteLine($"Meta data: {{{string.Join(", ", dtMetadata.Select(kvp => $"{kvp.Key}: {kvp.Value}"))}}}");
-                Console.WriteLine(FormatMetadataAsString(dtMetadata));
+                Console.WriteLine(FormatMetadataAsString(dtMetadata, traceIds));
                 
                 // Sleep for 5 minutes (300,000 milliseconds)
                 Console.WriteLine("Sleeping for 5 minutes...");

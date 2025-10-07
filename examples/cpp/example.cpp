@@ -192,7 +192,12 @@ int main() {
             cout << "Source: " << traceIds["source"] << endl;
         }
         
-        auto dtMetadata = getMetadataFromFiles();
+        map<string, string> dtMetadata;
+
+        // Only read files if metadata is empty
+        if (dtMetadata.empty()) {
+            dtMetadata = getMetadataFromFiles();
+        }
         
         // Print metadata in dictionary format
         cout << "Meta data: {";

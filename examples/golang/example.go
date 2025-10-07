@@ -54,24 +54,31 @@ func getMetadataFromFiles() map[string]string {
 }
 
 // getSpanAndTraceIDs retrieves current span and trace IDs from OneAgent SDK
-func getSpanAndTraceIDs() (string, string) {
+func getSpanAndTraceIDs() map[string]string {
+	traceIds := make(map[string]string)
 	oneagentsdk := sdk.CreateInstance()
 	if oneagentsdk == nil {
-		return "not-available", "not-available"
+		return traceIds
 	}
 
 	// Get current trace context
 	traceContext := oneagentsdk.GetTraceContextInfo()
 
-	// Get trace and span IDs from context
-	spanId := traceContext.GetSpanId()
-	traceId := traceContext.GetTraceId()
+	if traceContext.IsValid() {
 
-	return spanId, traceId
+		// Get trace and span IDs from context
+		spanId := traceContext.GetSpanId()
+		traceId := traceContext.GetTraceId()
+
+		traceIds["spanId"] = spanId
+		traceIds["traceId"] = traceId
+	}
+
+	return traceIds
 }
 
 // formatMetadata formats metadata in the requested format: [!dt key1=value1, key2=value2, key3=value3,key4=value4]
-func formatMetadataAsString(metadata map[string]string) string {
+func formatMetadataAsString(metadata map[string]string, traceIds map[string]string) string {
 	if len(metadata) == 0 {
 		return "" // Empty string when no metadata
 	}
@@ -81,19 +88,28 @@ func formatMetadataAsString(metadata map[string]string) string {
 		pairs = append(pairs, fmt.Sprintf("%s=%s", key, value))
 	}
 
+	for key, value := range traceIds {
+		pairs = append(pairs, fmt.Sprintf("%s=%s", key, value))
+	}
+
 	return fmt.Sprintf("[!dt %s]", strings.Join(pairs, ", "))
 }
 
 func main() {
 	// Get span and trace IDs
-	spanId, traceId := getSpanAndTraceIDs()
-	fmt.Printf("Span ID: %s\n", spanId)
-	fmt.Printf("Trace ID: %s\n", traceId)
+	traceIds := getSpanAndTraceIDs()
+	fmt.Printf("Span ID: %s\n", traceIds["spanId"])
+	fmt.Printf("Trace ID: %s\n", traceIds["traceId"])
 
 	// Get metadata from files
-	dtMetadata := getMetadataFromFiles()
+	var dtMetadata map[string]string
+
+	// Only read files if metadata is empty
+	if dtMetadata == nil {
+		dtMetadata = getMetadataFromFiles()
+	}
 	fmt.Printf("Meta data: %+v\n", dtMetadata)
-	fmt.Println(formatMetadataAsString(dtMetadata))
+	fmt.Println(formatMetadataAsString(dtMetadata, traceIds))
 
 	time.Sleep(600 * time.Second) // Keep the application running to allow OneAgent to attach
 }

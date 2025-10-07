@@ -15,23 +15,37 @@ except ImportError:
 
 def get_span_and_trace_ids():
     """Get span and trace IDs from OneAgent SDK"""
+    ids = {}
+    
     if not oneagent_available:
-        return {"span_id": "", "trace_id": ""}
+        ids["spanId"] = ""
+        ids["traceId"] = ""
+        ids["source"] = ""
+        return ids
     
     try:
         sdk = oneagent.get_sdk()
         trace_context = sdk.get_trace_context()
         
         if trace_context is None:
-            return {"span_id": "", "trace_id": ""}
+            ids["spanId"] = ""
+            ids["traceId"] = ""
+            ids["source"] = ""
+        else:
+            span_id = trace_context.span_id if hasattr(trace_context, 'span_id') else "not-available"
+            trace_id = trace_context.trace_id if hasattr(trace_context, 'trace_id') else "not-available"
+            
+            ids["spanId"] = span_id
+            ids["traceId"] = trace_id
+            ids["source"] = "oneagent_sdk"
         
-        span_id = trace_context.span_id if hasattr(trace_context, 'span_id') else ""
-        trace_id = trace_context.trace_id if hasattr(trace_context, 'trace_id') else ""
-        
-        return {"span_id": span_id, "trace_id": trace_id}
+        return ids
     except Exception as e:
         print(f"Error getting span/trace IDs: {e}")
-        return {"span_id": "", "trace_id": ""}
+        ids["spanId"] = ""
+        ids["traceId"] = ""
+        ids["source"] = "error"
+        return ids
 
 # The result will not change between executions of reading these files
 def get_metadata_from_files():
@@ -77,12 +91,17 @@ def get_metadata_from_files():
     
     return dt_metadata
 
-def format_metadata_as_string(metadata):
+def format_metadata_as_string(metadata, trace):
     """Format metadata in the requested format: [!dt key1=value1, key2=value2, key3=value3,key4=value4]"""
     if not metadata:
         return ""  # Empty string when no metadata
     
     pairs = [f"{key}={value}" for key, value in metadata.items()]
+    if 'traceId' in trace and trace['traceId'] is not None:
+        pairs.append(f"traceId={trace['traceId']}")
+    if 'spanId' in trace and trace['spanId'] is not None:
+        pairs.append(f"spanId={trace['spanId']}")       
+
     return f"[!dt {', '.join(pairs)}]"
 
 def main():
@@ -90,12 +109,19 @@ def main():
     try:
         # Get span and trace IDs
         trace_ids = get_span_and_trace_ids()
-        print(f"Span ID: {trace_ids['span_id']}")
-        print(f"Trace ID: {trace_ids['trace_id']}")
+        print(f"Span ID: {trace_ids['spanId']}")
+        print(f"Trace ID: {trace_ids['traceId']}")
+        if 'source' in trace_ids:
+            print(f"Source: {trace_ids['source']}")
         
-        dt_metadata = get_metadata_from_files()
+        dt_metadata = None
+
+        
+        if dt_metadata is None:
+            dt_metadata = get_metadata_from_files()
+            
         print(f"Meta data: {dt_metadata}")
-        print(format_metadata_as_string(dt_metadata))
+        print(format_metadata_as_string(dt_metadata, trace_ids))
         
         # Sleep for 5 minutes (300 seconds)
         print("Sleeping for 5 minutes...")

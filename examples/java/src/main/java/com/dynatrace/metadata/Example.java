@@ -7,7 +7,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.dynatrace.oneagent.sdk.OneAgentSDKFactory;
 import com.dynatrace.oneagent.sdk.api.OneAgentSDK;
-import com.dynatrace.oneagent.sdk.api.TraceContext;
+import com.dynatrace.oneagent.sdk.api.infos.TraceContextInfo;
 
 public class Example {
     
@@ -71,26 +71,25 @@ public class Example {
         
         try {
             OneAgentSDK oneAgentSdk = OneAgentSDKFactory.createInstance();
-            TraceContext traceContext = oneAgentSdk.getTraceContext();
+            TraceContextInfo traceContext = oneAgentSdk.getTraceContextInfo();
             
-            if (traceContext != null) {
-                ids.put("spanId", traceContext.getSpanId());
-                ids.put("traceId", traceContext.getTraceId());
-            } else {
-                ids.put("spanId", "");
-                ids.put("traceId", "");
+            if (traceContext.isValid()) {
+                String traceId = traceContext.getTraceId();
+                String spanId = traceContext.getSpanId();
+            
+                ids.put("spanId", spanId);
+                ids.put("traceId", traceId);
             }
         } catch (Exception e) {
-            System.out.println("Error getting span/trace IDs: " + e.getMessage());
-            ids.put("spanId", "");
-            ids.put("traceId", "");
+            //System.out.println("Error getting span/trace IDs: " + e.getMessage());
+
         }
         
         return ids;
     }
     
     // formatMetadataAsString formats metadata in the requested format: [!dt key1=value1, key2=value2, key3=value3,key4=value4]
-    public static String formatMetadataAsString(Map<String, String> metadata) {
+    public static String formatMetadataAsString(Map<String, String> metadata, Map<String, String> traceData) {
         if (metadata.isEmpty()) {
             return ""; // Empty string when no metadata
         }
@@ -100,6 +99,10 @@ public class Example {
             pairs.add(entry.getKey() + "=" + entry.getValue());
         }
         
+        for (Map.Entry<String, String> entry : traceData.entrySet()) {
+            pairs.add(entry.getKey() + "=" + entry.getValue());
+        }
+
         return "[!dt " + String.join(", ", pairs) + "]";
     }
     
@@ -110,9 +113,14 @@ public class Example {
             System.out.println("Span ID: " + traceIds.get("spanId"));
             System.out.println("Trace ID: " + traceIds.get("traceId"));
             
-            Map<String, String> dtMetadata = getMetadataFromFiles();
+            Map<String, String> dtMetadata = null;
+
+            // Only read files if metadata is empty
+            if (dtMetadata == null) {
+                dtMetadata = getMetadataFromFiles();
+            }
             System.out.println("Meta data: " + dtMetadata);
-            System.out.println(formatMetadataAsString(dtMetadata));
+            System.out.println(formatMetadataAsString(dtMetadata, traceIds));
             
             // Sleep for 5 minutes (300,000 milliseconds)
             System.out.println("Sleeping for 5 minutes...");

@@ -36,3 +36,4 @@ Thumbs.db
 examples/cpp/json.hpp
 examples/*/OneAgent-SDK-*.tar.gz
 examples/*/OneAgent-SDK-*.zip
+examples/golang/example

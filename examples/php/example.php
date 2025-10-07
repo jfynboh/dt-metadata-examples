@@ -15,6 +15,8 @@
  */
 function getSpanAndTraceIDs(): array {
     // Try to get from environment variables (commonly set by OneAgent)
+    $traceId = null;
+    $spanId = null;
     try {
         if (!extension_loaded('oneagent')) {
             throw new Exception("OneAgent extension not loaded");
@@ -103,7 +105,7 @@ function getMetadataFromFiles(): array {
  * @param array $metadata Associative array containing metadata
  * @return string Formatted string or empty string if no metadata
  */
-function formatMetadataAsString(array $metadata): string {
+function formatMetadataAsString(array $metadata, array $traceIds): string {
     if (empty($metadata)) {
         return ""; // Empty string when no metadata
     }
@@ -111,6 +113,12 @@ function formatMetadataAsString(array $metadata): string {
     $pairs = [];
     foreach ($metadata as $key => $value) {
         $pairs[] = $key . "=" . $value;
+    }
+    if (isset($traceIds["traceId"]) && $traceIds["traceId"] !== null) {
+        $pairs[] = "traceId=" . $traceIds["traceId"];
+    }
+    if (isset($traceIds["spanId"]) && $traceIds["spanId"] !== null) {
+        $pairs[] = "spanId=" . $traceIds["spanId"];
     }
     
     return "[!dt " . implode(", ", $pairs) . "]";
@@ -126,7 +134,12 @@ function main(): void {
         echo "Span ID: " . $traceIds['spanId'] . PHP_EOL;
         echo "Trace ID: " . $traceIds['traceId'] . PHP_EOL;
         
-        $dtMetadata = getMetadataFromFiles();
+        $dtMetadata = null;
+
+        // Only read files if metadata is empty
+        if ($dtMetadata === null) {
+            $dtMetadata = getMetadataFromFiles();
+        }
         
         // Print metadata in array format
         echo "Meta data: ";
@@ -141,7 +154,7 @@ function main(): void {
         }
         echo PHP_EOL;
         
-        echo formatMetadataAsString($dtMetadata) . PHP_EOL;
+        echo formatMetadataAsString($dtMetadata, $traceIds) . PHP_EOL;
         
         // Sleep for 5 minutes (300 seconds)
         echo "Sleeping for 5 minutes..." . PHP_EOL;
